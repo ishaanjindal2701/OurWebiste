@@ -1,0 +1,142 @@
+{
+  "base": {
+    "name": "Priya Sharma",
+    "email": "priya@example.com",
+    "phone": "+91 98765 43210",
+    "company": "Example Foods",
+    "need": "Brand film",
+    "budget": "₹2–5 lakh",
+    "timeline": "1–3 months",
+    "message": "We're launching a new snack range in March.\nCan we talk about a 30-second brand film?",
+    "pageUrl": "https://prismraystudios.com/#contact",
+    "referrer": "https://www.instagram.com/",
+    "utm_source": "instagram",
+    "utm_medium": "social",
+    "utm_campaign": "launch",
+    "elapsedMs": 8000,
+    "website": "",
+    "token": ""
+  },
+  "cases": [
+    {
+      "name": "Normal enquiry",
+      "payload": {},
+      "expect": {
+        "ok": true, "rows": 1, "emails": 2, "autoreply": true,
+        "ownerSubject": "New enquiry: Priya Sharma · Brand film · ₹2–5 lakh",
+        "ownerReplyTo": "priya@example.com",
+        "autoReplyFromName": "Ishaan from PrismRay Studios",
+        "autoReplySubject": "Got your enquiry, Priya · PrismRay Studios",
+        "ownerHtmlContains": ["https://wa.me/919876543210?text=Hi%20Priya%2C%20this%20is%20Ishaan", "tel:+919876543210", "mailto:priya@example.com?subject=Re%3A%20your%20enquiry%20to%20PrismRay%20Studios", "range=A2", "We&#39;re launching a new snack range in March.<br>Can we talk"],
+        "autoReplyTextContains": ["about a brand film", "+91 86410 32960", "https://www.youtube.com/watch?v=hW-YvOeF-y4"],
+        "cellEquals": { "Status": "New", "Referrer / UTM source": "utm: instagram / social / launch · ref: https://www.instagram.com/" },
+        "cellStartsWith": { "Phone": "'+91" }
+      }
+    },
+    {
+      "name": "Missing phone",
+      "payload": { "phone": "" },
+      "expect": { "ok": false, "errorFields": ["phone"], "rows": 0, "emails": 0 }
+    },
+    {
+      "name": "Bad email",
+      "payload": { "email": "priya@example" },
+      "expect": { "ok": false, "errorFields": ["email"], "rows": 0, "emails": 0 }
+    },
+    {
+      "name": "HTML / script injection",
+      "payload": {
+        "name": "Eve <b onmouseover=alert(1)>Bold</b>",
+        "company": "=HYPERLINK(\"http://evil.example\",\"click\")",
+        "message": "<script>alert('x')</script><img src=x onerror=alert(2)> \"quoted\" & more"
+      },
+      "expect": {
+        "ok": true, "rows": 1, "emails": 2,
+        "ownerHtmlNotContains": ["<script", "<img src=x", "<b onmouseover"],
+        "ownerHtmlContains": ["&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;", "&lt;img src=x onerror=alert(2)&gt;", "&quot;quoted&quot; &amp; more", "Eve &lt;b onmouseover=alert(1)&gt;Bold&lt;/b&gt;"],
+        "autoReplyHtmlNotContains": ["<b onmouseover"],
+        "cellStartsWith": { "Company": "'=HYPERLINK" }
+      }
+    },
+    {
+      "name": "Honeypot filled",
+      "payload": { "website": "http://spam.example" },
+      "expect": { "ok": true, "silent": true }
+    },
+    {
+      "name": "Too fast (elapsedMs = 500)",
+      "payload": { "elapsedMs": 500 },
+      "expect": { "ok": true, "silent": true }
+    },
+    {
+      "name": "5,000-character message",
+      "payload": { "message": { "$repeat": ["brief", 1000] } },
+      "expect": { "ok": true, "rows": 1, "emails": 2, "messageLength": 3000, "notesContain": "cut to 3000" }
+    },
+    {
+      "name": "Extra: name too short",
+      "payload": { "name": "P" },
+      "expect": { "ok": false, "errorFields": ["name"], "rows": 0, "emails": 0 }
+    },
+    {
+      "name": "Extra: phone with letters",
+      "payload": { "phone": "call me maybe" },
+      "expect": { "ok": false, "errorFields": ["phone"], "rows": 0 }
+    },
+    {
+      "name": "Extra: 10-digit Indian number gets 91 for WhatsApp",
+      "payload": { "phone": "98765 43210" },
+      "expect": { "ok": true, "ownerHtmlContains": ["https://wa.me/919876543210?text="] }
+    },
+    {
+      "name": "Extra: UAE number kept as is",
+      "payload": { "phone": "+971 50 123 4567" },
+      "expect": { "ok": true, "ownerHtmlContains": ["https://wa.me/971501234567?text=", "tel:+971501234567"] }
+    },
+    {
+      "name": "Extra: missing elapsedMs (direct POST by a bot)",
+      "payload": { "elapsedMs": null },
+      "expect": { "ok": true, "silent": true }
+    },
+    {
+      "name": "Extra: wrong token when one is set",
+      "config": { "SHARED_TOKEN": "golden-prism-42" },
+      "payload": { "token": "guess" },
+      "expect": { "ok": false, "error": "Unauthorised.", "rows": 0, "emails": 0 }
+    },
+    {
+      "name": "Extra: right token when one is set",
+      "config": { "SHARED_TOKEN": "golden-prism-42" },
+      "payload": { "token": "golden-prism-42" },
+      "expect": { "ok": true, "rows": 1, "emails": 2 }
+    },
+    {
+      "name": "Extra: rate limit (4th enquiry from one email in an hour)",
+      "repeat": 4,
+      "payload": {},
+      "expect": { "ok": false, "code": "rate_limited", "rows": 3, "emails": 6 }
+    },
+    {
+      "name": "Extra: email service fails, lead still logged with a note",
+      "mailFails": true,
+      "payload": {},
+      "expect": { "ok": true, "rows": 1, "emails": 0, "notesContain": "Notification email failed" }
+    },
+    {
+      "name": "Extra: looks like spam (3 links): logged, no auto-reply",
+      "payload": { "message": "Cheap SEO http://a.example http://b.example www.c.example" },
+      "expect": { "ok": true, "rows": 1, "emails": 1, "autoreply": false, "notesContain": "Possible spam" }
+    },
+    {
+      "name": "Extra: auto-reply switched off",
+      "config": { "SEND_AUTOREPLY": false },
+      "payload": {},
+      "expect": { "ok": true, "rows": 1, "emails": 1, "autoreply": false }
+    },
+    {
+      "name": "Extra: optional fields empty",
+      "payload": { "company": "", "need": "", "budget": "", "timeline": "", "message": "", "utm_source": "", "utm_medium": "", "utm_campaign": "", "referrer": "" },
+      "expect": { "ok": true, "rows": 1, "emails": 2, "ownerSubject": "New enquiry: Priya Sharma", "autoReplyTextContains": ["about your project"], "cellEquals": { "Referrer / UTM source": "Direct" } }
+    }
+  ]
+}

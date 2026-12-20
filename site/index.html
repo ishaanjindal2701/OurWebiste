@@ -1732,6 +1732,107 @@ html.lb-open { overflow: hidden; }
 .nav.--hidden { transform: translateY(-100%); }
 .case-body { min-width: 0; }
 .contact-form [aria-invalid="true"] { border-color: #F07073; box-shadow: 0 0 0 1px rgba(240,112,115,0.5); }
+
+/* ============================================================
+   ENQUIRY FORM: inline errors, consent, success and error panels
+   ============================================================ */
+.contact-form { position: relative; }
+.contact-form[hidden] { display: none; }
+.honeypot { top: 0; opacity: 0; pointer-events: none; }
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #F5A9AB;
+}
+.field-error::before { content: "!"; display: inline-block; margin-right: 8px; font-weight: 700; color: #F07073; }
+.field-error[hidden] { display: none; }
+.field:has([aria-invalid="true"]) label { color: #F5C2C2; }
+.form-consent {
+  grid-column: 1 / -1;
+  margin: -8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text-soft);
+}
+.form-submit:focus-visible,
+.form-success a:focus-visible,
+.form-error-panel a:focus-visible { outline: 2px solid var(--pale-gold); outline-offset: 3px; }
+
+.form-error-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 18px 20px;
+  background: rgba(192,24,26,0.14);
+  border: 1px solid rgba(192,24,26,0.55);
+}
+.form-error-panel[hidden] { display: none; }
+.form-error-panel p { margin: 0; flex: 1 1 240px; font-size: 15px; line-height: 1.6; color: #F5C2C2; }
+.form-error-panel p::before { content: "!"; display: inline-block; margin-right: 10px; font-weight: 700; color: #F07073; }
+.form-error-panel .btn-gold { min-height: 48px; padding: 12px 24px; }
+.form-error-panel svg,
+.form-success svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.form-success {
+  position: relative;
+  padding: 56px 48px 52px;
+  text-align: center;
+  border: 1px solid rgba(212,160,23,0.55);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(212,160,23,0.14) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(20,14,10,0.9) 0%, rgba(10,7,5,0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(240,208,96,0.18), 0 24px 60px -20px rgba(0,0,0,0.55);
+  outline: none;
+  animation: successIn 0.7s var(--ease) both;
+}
+.form-success[hidden] { display: none; }
+.form-success::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 50%;
+  width: 120px; height: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--pale-gold), transparent);
+}
+.form-success-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px; height: 60px;
+  margin-bottom: 22px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  font-size: 26px;
+  color: var(--pale-gold);
+  box-shadow: 0 0 0 6px rgba(212,160,23,0.08), 0 0 32px rgba(212,160,23,0.25);
+}
+.form-success-title {
+  margin: 0 0 14px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.2;
+  color: var(--white-star);
+}
+.form-success-title span { color: var(--pale-gold); font-style: italic; }
+.form-success-lead { margin: 0 auto 10px; max-width: 460px; font-size: 17px; line-height: 1.7; color: var(--champagne); }
+.form-success-note { margin: 0 auto; max-width: 460px; font-size: 15px; line-height: 1.7; color: var(--text-soft); }
+.form-success-note[hidden] { display: none; }
+.form-success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 32px; }
+@keyframes successIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 768px) {
+  .form-success { padding: 40px 22px 36px; }
+  .form-success-actions { flex-direction: column; align-items: stretch; }
+  .form-error-panel .btn-gold { width: 100%; }
+}
+.contact-form [aria-invalid="true"]:focus-visible { outline-color: #F07073; }
 </style>
 </head>
 <body>
@@ -2294,34 +2395,39 @@ html.lb-open { overflow: hidden; }
         </div>
       </div>
 
+      <!-- TODO(Ishaan): paste your Apps Script web app URL into SITE_CONFIG.enquiryEndpoint (and the shared
+           phrase into SITE_CONFIG.enquiryToken). Steps: backend/SETUP.md. Until then enquiries go through FormSubmit. -->
       <form class="contact-form reveal-right" data-reveal-delay="120" id="contactForm"
             action="https://formsubmit.co/prismraystudios@gmail.com" method="POST" novalidate>
         <input type="hidden" name="_template" value="table" />
         <input type="hidden" name="_captcha" value="false" />
         <div class="honeypot" aria-hidden="true">
-          <label for="hp">Leave this empty</label>
-          <input type="text" id="hp" name="_honey" tabindex="-1" autocomplete="off" />
+          <label for="website">Leave this empty</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         </div>
 
         <div class="field">
           <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
-          <input id="name" name="name" type="text" autocomplete="name" placeholder="Your full name" required />
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="80" required aria-required="true" aria-describedby="name-error" />
+          <p class="field-error" id="name-error" hidden></p>
         </div>
         <div class="field">
           <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
-          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required />
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required aria-required="true" aria-describedby="email-error" />
+          <p class="field-error" id="email-error" hidden></p>
         </div>
         <div class="field">
-          <label for="phone">Phone / WhatsApp</label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+          <label for="phone">Phone / WhatsApp <span class="req" aria-hidden="true">*</span></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20" required aria-required="true" aria-describedby="phone-error" />
+          <p class="field-error" id="phone-error" hidden></p>
         </div>
         <div class="field">
           <label for="company">Company</label>
-          <input id="company" name="company" type="text" autocomplete="organization" placeholder="Brand or company" />
+          <input id="company" name="company" type="text" autocomplete="organization" placeholder="Brand or company" maxlength="120" />
         </div>
         <div class="field">
-          <label for="need">What do you need? <span class="req" aria-hidden="true">*</span></label>
-          <select id="need" name="need" required>
+          <label for="need">What do you need?</label>
+          <select id="need" name="need">
             <option value="">Choose one…</option>
             <option>AI ad creatives</option>
             <option>Micro-drama series</option>
@@ -2352,13 +2458,33 @@ html.lb-open { overflow: hidden; }
           </select>
         </div>
         <div class="field --full">
-          <label for="message">Message <span class="req" aria-hidden="true">*</span></label>
-          <textarea id="message" name="message" placeholder="What are you making, and for whom?" required></textarea>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" placeholder="What are you making, and for whom?" maxlength="3000"></textarea>
         </div>
 
         <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+        <div class="form-error-panel" id="formError" role="alert" hidden>
+          <p>Something went wrong. Please WhatsApp us at <span data-tel-text>+91 86410 32960</span></p>
+          <a class="btn-gold" href="https://wa.me/918641032960?text=Hi%20Ishaan%2C%20I%20saw%20the%20PrismRay%20website%20and%20want%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer" data-wa>
+            <svg aria-hidden="true" focusable="false"><use href="#icoWhatsapp"/></svg>WhatsApp us
+          </a>
+        </div>
         <button type="submit" class="form-submit" id="formSubmit">Send enquiry</button>
+        <p class="form-consent">We'll only use your details to reply to your enquiry.</p>
       </form>
+
+      <div class="form-success" id="formSuccess" tabindex="-1" role="status" aria-live="polite" hidden>
+        <span class="form-success-mark" aria-hidden="true">✓</span>
+        <h3 class="form-success-title">Thank you, <span id="successName"></span>.</h3>
+        <p class="form-success-lead">Your enquiry is in. Ishaan will get back to you personally.</p>
+        <p class="form-success-note" id="successConfirm">Check your inbox for a confirmation (and your spam folder, just in case).</p>
+        <div class="form-success-actions">
+          <a class="btn-gold" href="https://wa.me/918641032960?text=Hi%20Ishaan%2C%20I%20saw%20the%20PrismRay%20website%20and%20want%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer" data-wa>
+            <svg aria-hidden="true" focusable="false"><use href="#icoWhatsapp"/></svg>WhatsApp us now
+          </a>
+          <a class="btn-outline" href="#reel">Watch our work</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -2418,7 +2544,10 @@ const SITE_CONFIG = {
     truthin:     { videoUrl: "", metric: "", metricLabel: "", quote: "", quoteBy: "" },
     madverse:    { videoUrl: "", metric: "", metricLabel: "", quote: "", quoteBy: "" }
   },
-  showRealEstateCase: false
+  showRealEstateCase: false,
+  // Enquiry backend (see backend/SETUP.md). Leave empty to send enquiries through FormSubmit only.
+  enquiryEndpoint: "",       // TODO(Ishaan): the Apps Script web app URL ending in /exec
+  enquiryToken: ""           // optional: the same phrase as SHARED_TOKEN in enquiry.gs (a light bot filter, not a secret)
 };
 
 (function () {
@@ -2891,106 +3020,259 @@ const SITE_CONFIG = {
     wa.hidden = true;
   }
 
-  /* ------------- Contact form → FormSubmit (AJAX) ------------- */
+  /* ------------- Contact form: Apps Script (emails + Google Sheet), FormSubmit as automatic fallback ------------- */
   const form = $('#contactForm');
   const submitBtn = $('#formSubmit');
   const statusEl = $('#formStatus');
+  const errorPanel = $('#formError');
+  const successPanel = $('#formSuccess');
   const RECIPIENT = (email || 'prismraystudios@gmail.com').replace(/[^\w.@+-]/g, '');
-  const AJAX_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT}`;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT}`;
+  const ENQUIRY_ENDPOINT = has(SITE_CONFIG.enquiryEndpoint) ? str(SITE_CONFIG.enquiryEndpoint) : '';
+  const ENQUIRY_TOKEN = has(SITE_CONFIG.enquiryToken) ? str(SITE_CONFIG.enquiryToken) : '';
+  const ENDPOINT_TIMEOUT_MS = 12000;
+  const FALLBACK_TIMEOUT_MS = 15000;
+  const MIN_SEND_AFTER_MS = 3200;  // the backend drops anything sent under 3 s after page load as a bot
+  const pageLoadedAt = Date.now();
+  /* Same rule as the browser's own email check, and as the backend */
+  const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+  const waDisplay = /^91\d{10}$/.test(waNumber) ? `+91 ${waNumber.slice(2, 7)} ${waNumber.slice(7)}` : (waNumber ? `+${waNumber}` : '');
+  const FAIL_TEXT = waDisplay
+    ? `Something went wrong. Please WhatsApp us at ${waDisplay}`
+    : `Something went wrong. Please email us at ${RECIPIENT}`;
 
-  function showStatus(kind, text) {
+  /* UTM tags from the landing URL, kept for the visit in case the address changes */
+  const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
+  const utm = {};
+  try {
+    const qs = new URLSearchParams(location.search);
+    UTM_KEYS.forEach((k) => {
+      const v = (qs.get(k) || sessionStorage.getItem(`pr_${k}`) || '').slice(0, 100);
+      utm[k] = v;
+      if (v) sessionStorage.setItem(`pr_${k}`, v);
+    });
+  } catch (_) { UTM_KEYS.forEach((k) => { utm[k] = utm[k] || ''; }); }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+
+  function setStatus(kind, text) {
     if (!statusEl) return;
     statusEl.classList.remove('--success', '--error', '--visible');
-    void statusEl.offsetWidth;
-    statusEl.textContent = text;
-    statusEl.classList.add('--visible', kind === 'success' ? '--success' : '--error');
+    statusEl.textContent = text || '';
+    if (text) {
+      void statusEl.offsetWidth;
+      statusEl.classList.add('--visible', kind === 'success' ? '--success' : '--error');
+    }
   }
 
   if (form) {
     form.action = `https://formsubmit.co/${RECIPIENT}`;
     const field = (n) => form.elements.namedItem(n);
-    const val = (n) => { const el = field(n); return el ? String(el.value || '').trim() : ''; };
+    const val = (n) => { const el = field(n); return el ? String(el.value || '') : ''; };
+    let sending = false;
 
+    function collect() {
+      return {
+        name: clean(val('name')),
+        email: clean(val('email')),
+        phone: clean(val('phone')),
+        company: clean(val('company')),
+        need: clean(val('need')),
+        budget: clean(val('budget')),
+        timeline: clean(val('timeline')),
+        message: String(val('message')).replace(/\r\n?/g, '\n').trim().slice(0, 3000)
+      };
+    }
+
+    /* Returns an error message for one field, or '' when it is fine */
+    function check(name, d) {
+      if (name === 'name') {
+        if (!d.name) return 'Please enter your name.';
+        if (d.name.length < 2) return 'Please enter your full name.';
+        if (d.name.length > 80) return 'Please keep your name under 80 characters.';
+      }
+      if (name === 'email') {
+        if (!d.email) return 'Please enter your email address.';
+        if (d.email.length > 254 || !EMAIL_RE.test(d.email)) return 'Please enter a valid email address, like name@company.com.';
+      }
+      if (name === 'phone') {
+        if (!d.phone) return 'Please enter your phone or WhatsApp number.';
+        if (!/^\d{7,15}$/.test(d.phone.replace(/[\s+\-()]/g, ''))) return 'Please enter a valid phone number, like +91 98765 43210.';
+      }
+      return '';
+    }
+    const CHECKED = ['name', 'email', 'phone'];
+
+    function setFieldError(name, msg) {
+      const input = field(name);
+      const errEl = $(`#${name}-error`);
+      if (!input) return;
+      if (msg) {
+        input.setAttribute('aria-invalid', 'true');
+        if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+      } else {
+        input.removeAttribute('aria-invalid');
+        if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+      }
+    }
+
+    /* Once a field has been flagged, re-check it as the visitor types */
     form.addEventListener('input', (e) => {
-      if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid');
+      const name = e.target && e.target.name;
+      if (CHECKED.includes(name) && e.target.getAttribute('aria-invalid') === 'true') {
+        setFieldError(name, check(name, collect()));
+        if (!form.querySelector('[aria-invalid="true"]')) setStatus('', '');
+      }
     });
+
+    function setBusy(busy) {
+      sending = busy;
+      submitBtn.disabled = busy;
+      submitBtn.textContent = busy ? 'Sending…' : 'Send enquiry';
+      if (busy) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
+    }
+
+    function showSuccess(firstName, confirmationSent) {
+      const nameEl = $('#successName');
+      if (nameEl) nameEl.textContent = firstName;
+      const confirmEl = $('#successConfirm');
+      if (confirmEl) confirmEl.hidden = !confirmationSent;
+      form.reset();
+      form.hidden = true;
+      if (!successPanel) { setStatus('success', `Thank you, ${firstName}. Your enquiry is in.`); return; }
+      successPanel.hidden = false;
+      successPanel.focus({ preventScroll: true });
+      const r = successPanel.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        successPanel.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      }
+    }
+
+    function showError(text) {
+      if (!errorPanel) { setStatus('error', text || FAIL_TEXT); return; }
+      setStatus('', '');
+      errorPanel.hidden = false;
+      const p = $('p', errorPanel);
+      if (p) p.textContent = text || FAIL_TEXT;  // set after un-hiding so screen readers announce it
+    }
+
+    /* 1st choice: the Google Apps Script web app (owner email, auto-reply, Sheet row).
+       Resolves to the JSON reply, or null when the endpoint failed or timed out. */
+    async function sendToEndpoint(payload) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ENDPOINT_TIMEOUT_MS);
+      try {
+        const res = await fetch(ENQUIRY_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },  // "simple" request: no CORS preflight
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+          signal: ctrl.signal
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json && typeof json.ok === 'boolean' ? json : null;
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /* 2nd choice: FormSubmit, the original setup. Resolves to true when it accepted the enquiry. */
+    async function sendToFormSubmit(d, payload) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), FALLBACK_TIMEOUT_MS);
+      const source = [payload.utm_source, payload.utm_medium, payload.utm_campaign].filter(Boolean).join(' / ');
+      try {
+        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: d.name,
+            email: d.email,
+            'Phone / WhatsApp': d.phone,
+            Company: d.company || '—',
+            'What do you need?': d.need || '—',
+            Budget: d.budget || '—',
+            Timeline: d.timeline || '—',
+            Message: d.message || '—',
+            Page: payload.pageUrl,
+            Source: source || payload.referrer || 'Direct',
+            _subject: `New PrismRay enquiry – ${d.need || d.name}`,
+            _replyto: d.email,
+            _template: 'table',
+            _captcha: 'false',
+            _autoresponse: `Thank you for contacting PrismRay Studios. We have received your enquiry and will be in touch soon. For anything urgent, message us on WhatsApp${waDisplay ? ` at ${waDisplay}` : ''}.`
+          }),
+          signal: ctrl.signal
+        });
+        const result = await res.json().catch(() => ({}));
+        return res.ok && (result.success === 'true' || result.success === true);
+      } catch (_) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;  // no double submits
+      if (errorPanel) errorPanel.hidden = true;
 
-      /* Honeypot: bots fill it, people never see it */
-      if (val('_honey')) {
-        showStatus('success', 'Thank you. Your enquiry has been sent.');
-        form.reset();
+      const d = collect();
+      const errors = CHECKED.map((n) => [n, check(n, d)]);
+      errors.forEach(([n, msg]) => setFieldError(n, msg));
+      const bad = errors.filter(([, msg]) => msg);
+      if (bad.length) {
+        setStatus('error', bad.length === 1 ? 'Please check the highlighted field.' : `Please check the ${bad.length} highlighted fields.`);
+        field(bad[0][0]).focus();
         return;
       }
-
-      const data = {
-        name: val('name'),
-        email: val('email'),
-        phone: val('phone'),
-        company: val('company'),
-        need: val('need'),
-        budget: val('budget'),
-        timeline: val('timeline'),
-        message: val('message')
-      };
-
-      const invalid = [];
-      if (!data.name) invalid.push('name');
-      if (!data.email || !EMAIL_RE.test(data.email)) invalid.push('email');
-      if (!data.need) invalid.push('need');
-      if (!data.message) invalid.push('message');
-      $$('[aria-invalid]', form).forEach((el) => el.removeAttribute('aria-invalid'));
-      if (invalid.length) {
-        invalid.forEach((n) => field(n).setAttribute('aria-invalid', 'true'));
-        const onlyEmail = invalid.length === 1 && invalid[0] === 'email' && data.email;
-        showStatus('error', onlyEmail
-          ? 'That email address does not look right. Please check it.'
-          : 'Please fill in the required fields: name, email, what you need, and a message.');
-        field(invalid[0]).focus();
-        return;
-      }
-
-      const payload = {
-        name: data.name,
-        email: data.email,
-        'Phone / WhatsApp': data.phone || '—',
-        Company: data.company || '—',
-        'What do you need?': data.need,
-        Budget: data.budget || '—',
-        Timeline: data.timeline || '—',
-        Message: data.message,
-        _subject: `New PrismRay enquiry – ${data.need}`,
-        _replyto: data.email,
-        _template: 'table',
-        _captcha: 'false',
-        _autoresponse: 'Thank you for contacting PrismRay Studios. We have received your enquiry and will be in touch soon. For anything urgent, message us on WhatsApp at +91 86410 32960.'
-      };
-
-      const originalLabel = submitBtn.textContent;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending…';
+      setStatus('', '');
+      setBusy(true);
+      const firstName = d.name.split(' ')[0];
 
       try {
-        const res = await fetch(AJAX_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload)
+        /* Honeypot: people never see this field; bots fill it. Look like success, send nothing. */
+        if (val('website')) { await sleep(900); showSuccess(firstName, false); return; }
+
+        /* Never let a quick (autofilled) human trip the backend's 3-second bot check */
+        const wait = MIN_SEND_AFTER_MS - (Date.now() - pageLoadedAt);
+        if (wait > 0) await sleep(wait);
+
+        const payload = Object.assign({}, d, {
+          pageUrl: location.href.slice(0, 500),
+          referrer: (document.referrer || '').slice(0, 500),
+          utm_source: utm.utm_source,
+          utm_medium: utm.utm_medium,
+          utm_campaign: utm.utm_campaign,
+          elapsedMs: Date.now() - pageLoadedAt,
+          website: val('website'),
+          token: ENQUIRY_TOKEN
         });
-        const result = await res.json().catch(() => ({}));
-        if (res.ok && (result.success === 'true' || result.success === true)) {
-          showStatus('success', `Thank you, ${data.name.split(' ')[0]}. Your enquiry has reached us and we'll be in touch soon.`);
-          form.reset();
-        } else {
-          throw new Error(result.message || `Request failed (${res.status})`);
+
+        if (ENQUIRY_ENDPOINT) {
+          const reply = await sendToEndpoint(payload);
+          if (reply && reply.ok) { showSuccess(firstName, reply.autoreply === true); return; }
+          if (reply && Array.isArray(reply.fields) && reply.fields.length) {
+            const single = reply.fields.length === 1 && reply.error;
+            reply.fields.forEach((n) => setFieldError(n, check(n, d) || (single ? reply.error : 'Please check this field.')));
+            setStatus('error', 'Please check the highlighted fields.');
+            const first = field(reply.fields[0]);
+            if (first) first.focus();
+            return;
+          }
+          if (reply && reply.retry === false) { showError(reply.error || FAIL_TEXT); return; }
+          /* anything else (network error, timeout, server error): fall through to FormSubmit */
         }
-      } catch (err) {
-        showStatus('error', `Sorry, your enquiry could not be sent. Please message us on WhatsApp or email ${RECIPIENT}.`);
+
+        if (await sendToFormSubmit(d, payload)) { showSuccess(firstName, true); return; }
+        showError(FAIL_TEXT);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalLabel;
+        setBusy(false);
       }
     });
   }
