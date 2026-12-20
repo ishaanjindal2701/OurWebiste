@@ -1763,19 +1763,17 @@ html.lb-open { overflow: hidden; }
 
 .form-error-panel {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 18px 20px;
+  padding: 18px 20px 20px;
   background: rgba(192,24,26,0.14);
   border: 1px solid rgba(192,24,26,0.55);
 }
 .form-error-panel[hidden] { display: none; }
-.form-error-panel p { margin: 0; flex: 1 1 240px; font-size: 15px; line-height: 1.6; color: #F5C2C2; }
-.form-error-panel p::before { content: "!"; display: inline-block; margin-right: 10px; font-weight: 700; color: #F07073; }
-.form-error-panel .btn-gold { min-height: 48px; padding: 12px 24px; }
+.form-error-text { margin: 0; font-size: 15px; line-height: 1.6; color: #F5C2C2; }
+.form-error-text::before { content: "!"; display: inline-block; margin-right: 10px; font-weight: 700; color: #F07073; }
+.form-error-hint { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-soft); }
+.form-error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.form-error-actions .btn-gold,
+.form-error-actions .btn-outline { min-height: 48px; padding: 12px 22px; }
 .form-error-panel svg,
 .form-success svg { width: 20px; height: 20px; flex-shrink: 0; }
 
@@ -1830,9 +1828,11 @@ html.lb-open { overflow: hidden; }
 @media (max-width: 768px) {
   .form-success { padding: 40px 22px 36px; }
   .form-success-actions { flex-direction: column; align-items: stretch; }
-  .form-error-panel .btn-gold { width: 100%; }
+  .form-error-actions { flex-direction: column; }
+  .form-error-actions .btn-gold, .form-error-actions .btn-outline { width: 100%; }
 }
 .contact-form [aria-invalid="true"]:focus-visible { outline-color: #F07073; }
+.form-error-actions [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -2464,10 +2464,16 @@ html.lb-open { overflow: hidden; }
 
         <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         <div class="form-error-panel" id="formError" role="alert" hidden>
-          <p>Something went wrong. Please WhatsApp us at <span data-tel-text>+91 86410 32960</span></p>
-          <a class="btn-gold" href="https://wa.me/918641032960?text=Hi%20Ishaan%2C%20I%20saw%20the%20PrismRay%20website%20and%20want%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer" data-wa>
-            <svg aria-hidden="true" focusable="false"><use href="#icoWhatsapp"/></svg>WhatsApp us
-          </a>
+          <p class="form-error-text" id="formErrorText">Something went wrong. Please WhatsApp us at <span data-tel-text>+91 86410 32960</span></p>
+          <p class="form-error-hint">Your details are already typed into the message. Just press send.</p>
+          <div class="form-error-actions">
+            <a class="btn-gold" id="formErrorWa" href="https://wa.me/918641032960?text=Hi%20Ishaan%2C%20I%20saw%20the%20PrismRay%20website%20and%20want%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer" data-wa>
+              <svg aria-hidden="true" focusable="false"><use href="#icoWhatsapp"/></svg>WhatsApp us
+            </a>
+            <a class="btn-outline" id="formErrorMail" href="mailto:prismraystudios@gmail.com" data-email>
+              <svg aria-hidden="true" focusable="false"><use href="#icoMail"/></svg>Email it instead
+            </a>
+          </div>
         </div>
         <button type="submit" class="form-submit" id="formSubmit">Send enquiry</button>
         <p class="form-consent">We'll only use your details to reply to your enquiry.</p>
@@ -3036,7 +3042,8 @@ const SITE_CONFIG = {
   const pageLoadedAt = Date.now();
   /* Same rule as the browser's own email check, and as the backend */
   const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
-  const waDisplay = /^91\d{10}$/.test(waNumber) ? `+91 ${waNumber.slice(2, 7)} ${waNumber.slice(7)}` : (waNumber ? `+${waNumber}` : '');
+  /* non-breaking spaces keep the number on one line */
+  const waDisplay = /^91\d{10}$/.test(waNumber) ? `+91\u00A0${waNumber.slice(2, 7)}\u00A0${waNumber.slice(7)}` : (waNumber ? `+${waNumber}` : '');
   const FAIL_TEXT = waDisplay
     ? `Something went wrong. Please WhatsApp us at ${waDisplay}`
     : `Something went wrong. Please email us at ${RECIPIENT}`;
@@ -3149,11 +3156,34 @@ const SITE_CONFIG = {
       }
     }
 
-    function showError(text) {
+    /* The enquiry as plain text, so the visitor can send it by WhatsApp or email in one tap */
+    function enquiryText(d) {
+      const msg = d.message.length > 1200 ? d.message.slice(0, 1200) + '…' : d.message;
+      const lines = ['Hi Ishaan, I tried to send this enquiry on the PrismRay website:', '',
+        `Name: ${d.name}`, `Email: ${d.email}`, `Phone: ${d.phone}`];
+      if (d.company) lines.push(`Company: ${d.company}`);
+      if (d.need) lines.push(`Need: ${d.need}`);
+      if (d.budget) lines.push(`Budget: ${d.budget}`);
+      if (d.timeline) lines.push(`Timeline: ${d.timeline}`);
+      if (msg) lines.push('', `Message: ${msg}`);
+      return lines.join('\n');
+    }
+
+    function showError(text, d) {
       if (!errorPanel) { setStatus('error', text || FAIL_TEXT); return; }
       setStatus('', '');
+      const body = d ? enquiryText(d) : '';
+      const wa = $('#formErrorWa');
+      if (wa && waNumber) wa.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(body || str(SITE_CONFIG.whatsappText || ''))}`;
+      const mail = $('#formErrorMail');
+      if (mail) {
+        if (email) mail.href = `mailto:${RECIPIENT}?subject=${encodeURIComponent(`Website enquiry${d && d.need ? ` – ${d.need}` : ''}`)}&body=${encodeURIComponent(body)}`;
+        else mail.hidden = true;
+      }
+      const hint = $('.form-error-hint', errorPanel);
+      if (hint) hint.hidden = !body;
       errorPanel.hidden = false;
-      const p = $('p', errorPanel);
+      const p = $('#formErrorText');
       if (p) p.textContent = text || FAIL_TEXT;  // set after un-hiding so screen readers announce it
     }
 
@@ -3170,10 +3200,12 @@ const SITE_CONFIG = {
           redirect: 'follow',
           signal: ctrl.signal
         });
-        if (!res.ok) return null;
+        if (!res.ok) { console.warn(`Enquiry endpoint answered HTTP ${res.status}; trying FormSubmit.`); return null; }
         const json = await res.json();
+        if (json && json.ok === false) console.warn('Enquiry endpoint refused the enquiry:', json.error || json);
         return json && typeof json.ok === 'boolean' ? json : null;
-      } catch (_) {
+      } catch (err) {
+        console.warn('Enquiry endpoint unreachable or too slow; trying FormSubmit.', err && err.name);
         return null;
       } finally {
         clearTimeout(timer);
@@ -3209,8 +3241,14 @@ const SITE_CONFIG = {
           signal: ctrl.signal
         });
         const result = await res.json().catch(() => ({}));
-        return res.ok && (result.success === 'true' || result.success === true);
-      } catch (_) {
+        const accepted = res.ok && (result.success === 'true' || result.success === true);
+        if (!accepted) {
+          console.warn(`FormSubmit did not accept the enquiry (HTTP ${res.status}):`, result.message || '(no message)');
+          if (location.protocol === 'file:') console.warn('This page is open as a local file. FormSubmit only accepts forms on a real web address; set SITE_CONFIG.enquiryEndpoint (Apps Script), which works from anywhere.');
+        }
+        return accepted;
+      } catch (err) {
+        console.warn('FormSubmit unreachable:', err && err.name);
         return false;
       } finally {
         clearTimeout(timer);
@@ -3265,12 +3303,13 @@ const SITE_CONFIG = {
             if (first) first.focus();
             return;
           }
-          if (reply && reply.retry === false) { showError(reply.error || FAIL_TEXT); return; }
+          if (reply && reply.retry === false) { showError(reply.error || FAIL_TEXT, d); return; }
           /* anything else (network error, timeout, server error): fall through to FormSubmit */
         }
 
-        if (await sendToFormSubmit(d, payload)) { showSuccess(firstName, true); return; }
-        showError(FAIL_TEXT);
+        /* FormSubmit's own auto-reply is not reliable for AJAX sends, so don't promise a confirmation email */
+        if (await sendToFormSubmit(d, payload)) { showSuccess(firstName, false); return; }
+        showError(FAIL_TEXT, d);
       } finally {
         setBusy(false);
       }
