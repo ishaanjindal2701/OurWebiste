@@ -2719,7 +2719,14 @@ const SITE_CONFIG = {
   }
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-yt]');
-    if (trigger) { e.preventDefault(); openLightbox(trigger.dataset.yt, trigger.dataset.title); }
+    if (!trigger) return;
+    e.preventDefault();
+    /* Opened as a local file: YouTube's embedded player refuses to play there, so open YouTube itself */
+    if (location.protocol === 'file:') {
+      window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(trigger.dataset.yt)}`, '_blank', 'noopener');
+      return;
+    }
+    openLightbox(trigger.dataset.yt, trigger.dataset.title);
   });
   if (lb) {
     lbClose.addEventListener('click', closeLightbox);
