@@ -3047,6 +3047,10 @@ const SITE_CONFIG = {
   const FAIL_TEXT = waDisplay
     ? `Something went wrong. Please WhatsApp us at ${waDisplay}`
     : `Something went wrong. Please email us at ${RECIPIENT}`;
+  /* Only ever seen when the page is opened as a file on a computer (never by website visitors):
+     FormSubmit refuses those pages, so say plainly what is missing instead of "Something went wrong". */
+  const IS_LOCAL_FILE = location.protocol === 'file:';
+  const LOCAL_TEXT = 'This copy of the site is open as a file on your computer, and the form can\'t send from here until the Apps Script link is added to SITE_CONFIG.enquiryEndpoint (see backend/SETUP.md). You can still send these details right now:';
 
   /* UTM tags from the landing URL, kept for the visit in case the address changes */
   const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
@@ -3306,6 +3310,9 @@ const SITE_CONFIG = {
           if (reply && reply.retry === false) { showError(reply.error || FAIL_TEXT, d); return; }
           /* anything else (network error, timeout, server error): fall through to FormSubmit */
         }
+
+        /* FormSubmit refuses pages opened as local files, so don't wait on a request that can't work */
+        if (IS_LOCAL_FILE) { showError(ENQUIRY_ENDPOINT ? FAIL_TEXT : LOCAL_TEXT, d); return; }
 
         /* FormSubmit's own auto-reply is not reliable for AJAX sends, so don't promise a confirmation email */
         if (await sendToFormSubmit(d, payload)) { showSuccess(firstName, false); return; }
